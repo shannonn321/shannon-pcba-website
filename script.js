@@ -106,19 +106,27 @@
     closeDialog(openDialogElement);
   });
 
-  /* ---------- RFQ builder ---------- */
+  /* ---------- Inquiry form ---------- */
   const rfqDialog = $("#rfq-dialog");
-  const rfqForm = $("#rfq-form");
+  const rfqForm = $("#inquiry-form");
   const rfqResult = $("#rfq-result");
   const rfqOutput = $("#rfq-output");
   const rfqContext = $("#rfq-context");
   const rfqContextLabel = $("#rfq-context-label");
   const rfqContextInput = $("#rfq-context-input");
   const rfqService = $("#rfq-service");
+  const inqStatus = $("#inq-status");
   const copyStatus = $("#copy-status");
   const copyBriefButton = $("#copy-brief");
   const downloadBriefButton = $("#download-brief");
   const editBriefButton = $("#edit-brief");
+  const rfqSubmitButton = rfqForm ? rfqForm.querySelector('button[type="submit"]') : null;
+  const rfqSubmitHTML = rfqSubmitButton ? rfqSubmitButton.innerHTML : "";
+
+  /* Change this address to route website inquiries somewhere else. */
+  const INQUIRY_EMAIL = "3552437325@qq.com";
+  const INQUIRY_ENDPOINT =
+    "https://formsubmit.co/ajax/" + encodeURIComponent(INQUIRY_EMAIL);
 
   let currentBrief = "";
 
@@ -126,8 +134,14 @@
     rfqForm.reset();
     rfqForm.hidden = false;
     rfqResult.hidden = true;
+    inqStatus.textContent = "";
+    inqStatus.classList.remove("is-error");
     copyStatus.textContent = "";
     currentBrief = "";
+    if (rfqSubmitButton) {
+      rfqSubmitButton.disabled = false;
+      rfqSubmitButton.innerHTML = rfqSubmitHTML;
+    }
   }
 
   function openRfq(context = "") {
@@ -173,7 +187,7 @@
     const rule = "================================================";
     const lines = [
       "SHANNON PCBA — PROJECT BRIEF",
-      `Prepared locally · ${today}`,
+      `Inquiry copy · ${today}`,
       rule,
       "",
       "CONTACT",
@@ -194,17 +208,36 @@
       `Target date: ${formatTargetDate(value("target"))}`,
       "",
       "PROJECT NOTES",
-      value("notes"),
+      value("message"),
       "",
       rule,
-      "Generated in the browser. This brief has not been sent or stored.",
+      "Submitted through the Shannon PCBA website.",
+    );
+
+    return lines.join("\n");
+  }
+
+  function buildInquiryMessage(formData) {
+    const value = (key) => String(formData.get(key) || "").trim();
+    const lines = [];
+
+    if (value("context")) lines.push(`Style starting point: ${value("context")}`, "");
+    lines.push(
+      "Project notes:",
+      value("message"),
+      "",
+      `Service needed: ${value("service")}`,
+      `Project stage: ${value("stage")}`,
+      `Layers: ${value("layers")}`,
+      `Quantity: ${value("quantity")}`,
+      `Target date: ${formatTargetDate(value("target"))}`,
     );
 
     return lines.join("\n");
   }
 
   if (rfqForm) {
-    rfqForm.addEventListener("submit", (event) => {
+    rfqForm.addEventListener("submit", async (event) => {
       event.preventDefault();
 
       if (!rfqForm.checkValidity()) {
@@ -212,15 +245,71 @@
         return;
       }
 
-      currentBrief = buildBrief(new FormData(rfqForm));
-      rfqOutput.textContent = currentBrief;
-      rfqForm.hidden = true;
-      rfqResult.hidden = false;
-      copyStatus.textContent = "";
+      const formData = new FormData(rfqForm);
 
-      window.setTimeout(() => {
-        if (copyBriefButton) copyBriefButton.focus({ preventScroll: true });
-      }, 40);
+      /* Honeypot: quietly ignore bots that fill the hidden field. */
+      if (String(formData.get("_honey") || "").trim()) return;
+
+      currentBrief = buildBrief(formData);
+      inqStatus.textContent = "Sending your inquiry…";
+      inqStatus.classList.remove("is-error");
+      if (rfqSubmitButton) {
+        rfqSubmitButton.disabled = true;
+        rfqSubmitButton.textContent = "Sending…";
+      }
+
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 25000);
+
+      try {
+        const response = await fetch(INQUIRY_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            name: String(formData.get("name") || "").trim(),
+            email: String(formData.get("email") || "").trim(),
+            company: String(formData.get("company") || "").trim(),
+            message: buildInquiryMessage(formData),
+            _replyto: String(formData.get("email") || "").trim(),
+            _subject: `Shannon PCBA inquiry · ${String(formData.get("name") || "").trim()}`,
+            _template: "table",
+            _captcha: "false",
+          }),
+        });
+
+        let result = null;
+        try {
+          result = await response.json();
+        } catch (error) {
+          result = null;
+        }
+
+        if (!response.ok || !result || String(result.success) !== "true") {
+          throw new Error((result && result.message) || "Inquiry could not be sent.");
+        }
+
+        rfqOutput.textContent = currentBrief;
+        rfqForm.hidden = true;
+        rfqResult.hidden = false;
+        inqStatus.textContent = "";
+        copyStatus.textContent = "";
+
+        window.setTimeout(() => {
+          if (copyBriefButton) copyBriefButton.focus({ preventScroll: true });
+        }, 40);
+      } catch (error) {
+        inqStatus.textContent =
+          "We couldn’t send your inquiry right now. Please try again in a moment.";
+        inqStatus.classList.add("is-error");
+        console.error("Inquiry submission failed:", error);
+      } finally {
+        window.clearTimeout(timeout);
+        if (rfqSubmitButton) {
+          rfqSubmitButton.disabled = false;
+          rfqSubmitButton.innerHTML = rfqSubmitHTML;
+        }
+      }
     });
   }
 

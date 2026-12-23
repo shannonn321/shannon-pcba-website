@@ -609,27 +609,27 @@
       </div>
     </dialog>
 
-    <!-- Locally generated project brief -->
+    <!-- Inquiry form -->
     <dialog class="rfq-dialog" id="rfq-dialog" aria-labelledby="rfq-title">
       <div class="rfq__panel">
         <aside class="rfq__aside">
-          <p class="eyebrow eyebrow--light">Project brief · RFQ builder</p>
+          <p class="eyebrow eyebrow--light">Project inquiry · RFQ</p>
           <h2 id="rfq-title">Tell us what you’re <em>building.</em></h2>
-          <p class="rfq__aside-lead">Add the essentials and we’ll turn them into a clean project brief to save or share. Nothing leaves this page.</p>
+          <p class="rfq__aside-lead">Add the essentials and we’ll send your inquiry straight to our team. We’ll reply with a manufacturable plan, a clear quote and a route to production.</p>
           <p class="rfq__context" id="rfq-context" hidden>Starting point: <strong id="rfq-context-label"></strong></p>
           <ul class="rfq__promises">
             <li>DFM feedback in 24 hours</li>
             <li>Prototype to volume under one roof</li>
-            <li>Generated locally — no data is transmitted</li>
+            <li>Reply straight to your inbox</li>
           </ul>
         </aside>
 
         <div class="rfq__main">
-          <button class="dialog-close" type="button" data-dialog-close aria-label="Close RFQ builder">
+          <button class="dialog-close" type="button" data-dialog-close aria-label="Close inquiry form">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
           </button>
 
-          <form class="rfq-form" id="rfq-form">
+          <form class="rfq-form" id="inquiry-form">
             <input type="hidden" name="context" id="rfq-context-input">
             <div class="form-grid">
               <label class="field">
@@ -685,26 +685,32 @@
                 <input type="text" name="target" autocomplete="off" placeholder="e.g. Q3 2027">
               </label>
               <label class="field field--full">
-                <span>Project notes <i>*</i></span>
-                <textarea name="notes" rows="3" required placeholder="Board size, materials, surface finish, BOM complexity, target date…"></textarea>
+                <span>Your requirement <i>*</i></span>
+                <textarea name="message" rows="3" required placeholder="Board size, materials, surface finish, BOM complexity, quantity, target date…"></textarea>
               </label>
+              <div class="hp-field" aria-hidden="true">
+                <label>Leave this field empty
+                  <input type="text" name="_honey" tabindex="-1" autocomplete="off">
+                </label>
+              </div>
             </div>
             <div class="rfq__actions">
               <button class="btn btn--primary" type="submit">
-                Generate my brief
+                Send inquiry
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
               </button>
-              <span class="form-note">Your brief is generated in the browser. Nothing is sent or stored.</span>
+              <span class="form-note">Your details are sent to the Shannon PCBA team so we can reply to your inquiry.</span>
             </div>
+            <p class="form-status" id="inq-status" role="status" aria-live="polite"></p>
           </form>
 
           <section class="rfq-result" id="rfq-result" aria-labelledby="rfq-result-title" hidden>
             <span class="rfq-result__tick" aria-hidden="true">
               <svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
             </span>
-            <p class="eyebrow">Your brief is ready</p>
-            <h3 id="rfq-result-title">Review, copy or download.</h3>
-            <p class="rfq-result__lead">Save this with your Gerbers and BOM, or pass it to your Shannon contact to start the conversation.</p>
+            <p class="eyebrow">Inquiry sent</p>
+            <h3 id="rfq-result-title">Thank you — your inquiry has been received.</h3>
+            <p class="rfq-result__lead">Our team will reply to the email address you provided. Until then, here is a copy of your project brief to save with your Gerbers and BOM.</p>
             <pre class="rfq__output" id="rfq-output" tabindex="0" aria-label="Generated project brief"></pre>
             <div class="rfq__result-actions">
               <button class="btn btn--primary" type="button" id="copy-brief">Copy brief</button>
