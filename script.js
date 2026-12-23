@@ -125,8 +125,7 @@
 
   /* Change this address to route website inquiries somewhere else. */
   const INQUIRY_EMAIL = "3552437325@qq.com";
-  const INQUIRY_ENDPOINT =
-    "https://formsubmit.co/ajax/" + encodeURIComponent(INQUIRY_EMAIL);
+  const INQUIRY_ENDPOINT = "https://formsubmit.co/" + encodeURIComponent(INQUIRY_EMAIL);
 
   let currentBrief = "";
 
@@ -262,31 +261,31 @@
       const timeout = window.setTimeout(() => controller.abort(), 25000);
 
       try {
-        const response = await fetch(INQUIRY_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            name: String(formData.get("name") || "").trim(),
-            email: String(formData.get("email") || "").trim(),
-            company: String(formData.get("company") || "").trim(),
-            message: buildInquiryMessage(formData),
-            _replyto: String(formData.get("email") || "").trim(),
-            _subject: `Shannon PCBA inquiry · ${String(formData.get("name") || "").trim()}`,
-            _template: "table",
-            _captcha: "false",
-          }),
+        const inquiryEmail = String(formData.get("email") || "").trim();
+        const inquiryBody = new URLSearchParams({
+          name: String(formData.get("name") || "").trim(),
+          email: inquiryEmail,
+          company: String(formData.get("company") || "").trim(),
+          message: buildInquiryMessage(formData),
+          _replyto: inquiryEmail,
+          _subject: `Shannon PCBA inquiry · ${String(formData.get("name") || "").trim()}`,
+          _template: "table",
+          _captcha: "false",
         });
 
-        let result = null;
-        try {
-          result = await response.json();
-        } catch (error) {
-          result = null;
-        }
+        const response = await fetch(INQUIRY_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Accept: "text/html",
+          },
+          signal: controller.signal,
+          body: inquiryBody.toString(),
+        });
 
-        if (!response.ok || !result || String(result.success) !== "true") {
-          throw new Error((result && result.message) || "Inquiry could not be sent.");
+        const responseText = await response.text();
+        if (!response.ok || !/submitted successfully/i.test(responseText)) {
+          throw new Error("Inquiry could not be sent.");
         }
 
         rfqOutput.textContent = currentBrief;

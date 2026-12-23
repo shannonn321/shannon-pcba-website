@@ -46,7 +46,7 @@
 - 配色集中在 `styles.css` 顶部的 `:root` 变量中。
 - 品牌字样与 Shannon 标志位于 `index.html` 的 `.brand` 区域；站点图标为 `assets/favicon.svg`。
 - 询盘收件邮箱定义在 `script.js` 的 `INQUIRY_EMAIL`；修改这个值即可换收件邮箱。
-- 询盘通过 [FormSubmit](https://formsubmit.co/) 的 AJAX 接口发送，网站本身仍是纯静态页面。换用新邮箱后，需要先在收件邮箱里点击一次 FormSubmit 发来的确认链接，之后的询盘才会正常送达。
+- 询盘通过 [FormSubmit](https://formsubmit.co/) 的表单接口在后台发送，网站本身仍是纯静态页面。换用新邮箱后，需要先在收件邮箱里点击一次 FormSubmit 发来的确认链接，之后的询盘才会正常送达。
 
 ## 内容依据
 
