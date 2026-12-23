@@ -126,6 +126,9 @@
   /* Change this address to route website inquiries somewhere else. */
   const INQUIRY_EMAIL = "3552437325@qq.com";
   const INQUIRY_ENDPOINT = "https://formsubmit.co/" + encodeURIComponent(INQUIRY_EMAIL);
+  const SITE_ID = "黄倩怡";
+  const CLASS_INQUIRY_ENDPOINT =
+    "https://inquiry-proxy.cpu152650311.workers.dev/inquiry";
 
   let currentBrief = "";
 
@@ -261,19 +264,22 @@
       const timeout = window.setTimeout(() => controller.abort(), 25000);
 
       try {
+        const inquiryName = String(formData.get("name") || "").trim();
         const inquiryEmail = String(formData.get("email") || "").trim();
+        const inquiryCompany = String(formData.get("company") || "").trim();
+        const inquiryMessage = buildInquiryMessage(formData);
         const inquiryBody = new URLSearchParams({
-          name: String(formData.get("name") || "").trim(),
+          name: inquiryName,
           email: inquiryEmail,
-          company: String(formData.get("company") || "").trim(),
-          message: buildInquiryMessage(formData),
+          company: inquiryCompany,
+          message: inquiryMessage,
           _replyto: inquiryEmail,
-          _subject: `Shannon PCBA inquiry · ${String(formData.get("name") || "").trim()}`,
+          _subject: `Shannon PCBA inquiry · ${inquiryName}`,
           _template: "table",
           _captcha: "false",
         });
 
-        const response = await fetch(INQUIRY_ENDPOINT, {
+        const emailRequest = fetch(INQUIRY_ENDPOINT, {
           method: "POST",
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
@@ -281,10 +287,46 @@
           },
           signal: controller.signal,
           body: inquiryBody.toString(),
+        }).then(async (response) => {
+          const responseText = await response.text();
+          if (!response.ok || !/submitted successfully/i.test(responseText)) {
+            throw new Error("Email delivery failed.");
+          }
         });
 
-        const responseText = await response.text();
-        if (!response.ok || !/submitted successfully/i.test(responseText)) {
+        const classRequest = fetch(CLASS_INQUIRY_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            source: SITE_ID,
+            name: inquiryName,
+            email: inquiryEmail,
+            company: inquiryCompany,
+            message: inquiryMessage,
+            site_url: window.location.origin,
+            page: window.location.pathname,
+            _honey: String(formData.get("_honey") || ""),
+          }),
+        }).then(async (response) => {
+          let result = null;
+          try {
+            result = await response.json();
+          } catch (error) {
+            result = null;
+          }
+          if (!response.ok || !result || String(result.success) !== "true") {
+            throw new Error(
+              (result && result.message) || "Class inquiry submission failed.",
+            );
+          }
+        });
+
+        const results = await Promise.allSettled([emailRequest, classRequest]);
+        if (results.some((result) => result.status === "rejected")) {
+          results.forEach((result) => {
+            if (result.status === "rejected") console.error("Inquiry failed:", result.reason);
+          });
           throw new Error("Inquiry could not be sent.");
         }
 

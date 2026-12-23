@@ -20,7 +20,7 @@
 - **Capabilities**：PCB 制造、SMT 组装、检测、后道与整机集成
 - **Process**：从 DFM 到交付的五步流程
 - **Factory**：车间实拍、质量数据与认证
-- **RFQ 询盘**：填写项目信息后，询盘会发送到 `3552437325@qq.com`，同时生成可复制或下载的 `PROJECT BRIEF`
+- **RFQ 询盘**：填写项目信息后，询盘会发送到 `3552437325@qq.com`，同时提交到班级统一询盘系统（`source=黄倩怡`），并生成可复制或下载的 `PROJECT BRIEF`
 - **Footer**：页面导航与服务入口
 
 ## 交互与响应式
@@ -47,6 +47,7 @@
 - 品牌字样与 Shannon 标志位于 `index.html` 的 `.brand` 区域；站点图标为 `assets/favicon.svg`。
 - 询盘收件邮箱定义在 `script.js` 的 `INQUIRY_EMAIL`；修改这个值即可换收件邮箱。
 - 询盘通过 [FormSubmit](https://formsubmit.co/) 的表单接口在后台发送，网站本身仍是纯静态页面。换用新邮箱后，需要先在收件邮箱里点击一次 FormSubmit 发来的确认链接，之后的询盘才会正常送达。
+- 班级统一询盘系统的 `source` 定义在 `script.js` 的 `SITE_ID`，当前按要求使用真实姓名 `黄倩怡`。
 
 ## 内容依据
 
